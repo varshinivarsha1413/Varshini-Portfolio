@@ -354,7 +354,25 @@ function bindContactPage() {
     const body = "Hi Varshini,\n\n" + (message || "I would like to get in touch about a project.") + "\n\nMy name: " + name + "\nMy email: " + sender;
     const composeUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent("varshinisharma22@gmail.com") + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     if (window.matchMedia("(pointer: coarse)").matches) {
-      // Mobile browsers may block a form-triggered new tab; navigate directly to Gmail compose.
+      const recipient = "varshinisharma22@gmail.com";
+      const appParams = new URLSearchParams({ to: recipient, subject: subject, body: body }).toString();
+      const androidChrome = /Android/i.test(navigator.userAgent) && /Chrome\//i.test(navigator.userAgent);
+      const iosDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      if (androidChrome) {
+        const androidIntent = "intent://co?" + appParams + "#Intent;scheme=googlegmail;package=com.google.android.gm;S.browser_fallback_url=" + encodeURIComponent(composeUrl) + ";end";
+        window.location.assign(androidIntent);
+        return;
+      }
+
+      if (iosDevice) {
+        window.location.assign("googlegmail:///co?" + appParams);
+        window.setTimeout(function () {
+          if (!document.hidden) window.location.assign(composeUrl);
+        }, 1200);
+        return;
+      }
+
       window.location.assign(composeUrl);
       return;
     }
