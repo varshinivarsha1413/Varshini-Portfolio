@@ -356,11 +356,16 @@ function bindContactPage() {
     if (window.matchMedia("(pointer: coarse)").matches) {
       const recipient = "varshinisharma22@gmail.com";
       const appParams = new URLSearchParams({ to: recipient, subject: subject, body: body }).toString();
-      const androidChrome = /Android/i.test(navigator.userAgent) && /Chrome\//i.test(navigator.userAgent);
+      const androidDevice = /Android/i.test(navigator.userAgent);
       const iosDevice = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-      if (androidChrome) {
-        const androidIntent = "intent://co?" + appParams + "#Intent;scheme=googlegmail;package=com.google.android.gm;S.browser_fallback_url=" + encodeURIComponent(composeUrl) + ";end";
+      if (androidDevice) {
+        const mailtoUrl = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        const androidIntent = mailtoUrl.replace(/^mailto:/, "intent:") +
+          "#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com.google.android.gm;" +
+          "S.android.intent.extra.SUBJECT=" + encodeURIComponent(subject) + ";" +
+          "S.android.intent.extra.TEXT=" + encodeURIComponent(body) + ";" +
+          "S.browser_fallback_url=" + encodeURIComponent(composeUrl) + ";end";
         window.location.assign(androidIntent);
         return;
       }
