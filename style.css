@@ -471,6 +471,7 @@ body.is-work-page .custom-cursor.hovering .cursor-ring { border-color: #805957; 
   .site-header { height: 70px; padding: 0 20px; }
   .card-stage { width: 100%; max-width: none; height: 425px; display: flex; gap: 18px; margin: clamp(125px,19vh,165px) 0 6px; padding: 0 9vw 18px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .card-stage::-webkit-scrollbar { display: none; }
+  .card-string-path { stroke-width: 1.6; }
   .card-string { width: max(100%, calc(4 * min(78vw,285px) + 3 * 18px + 18vw)); }
   .hanging-card { flex: 0 0 min(78vw,285px); width: min(78vw,285px); height: 365px; margin-top: var(--drop); scroll-snap-align: center; }
   .card-about { --drop: 20px; } .card-work { --drop: 44px; } .card-services { --drop: 28px; } .card-contact { --drop: 52px; }

@@ -353,6 +353,11 @@ function bindContactPage() {
     const subject = "Portfolio enquiry from " + name;
     const body = "Hi Varshini,\n\n" + (message || "I would like to get in touch about a project.") + "\n\nMy name: " + name + "\nMy email: " + sender;
     const composeUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent("varshinisharma22@gmail.com") + "&su=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      // Mobile browsers may block a form-triggered new tab; navigate directly to Gmail compose.
+      window.location.assign(composeUrl);
+      return;
+    }
     window.open(composeUrl, "_blank", "noopener,noreferrer");
   });
 }
@@ -572,6 +577,7 @@ function bindCards() {
     homeCards = cards;
     const motion = {
       width: 1000,
+      viewportCenter: 500,
       x: 500,
       targetX: 500,
       pull: 0,
@@ -584,9 +590,11 @@ function bindCards() {
       resize: function () {
         const priorStringWidth = stringSvg.style.width;
         stringSvg.style.width = "0px";
-        // Base the string and bird landing points on the visible stage. Offscreen
-        // flight transforms must not expand its scroll width or shift the flock.
-        this.width = Math.max(stage.clientWidth, 1);
+        // Size the cord from the laid-out card row so it spans every swipeable card.
+        // Ignore the birds and their offscreen flight transforms when measuring it.
+        const cardContentWidth = cards.reduce(function (right, card) { return Math.max(right, card.offsetLeft + card.offsetWidth); }, 0) + (parseFloat(window.getComputedStyle(stage).paddingRight) || 0);
+        this.width = Math.max(stage.clientWidth, cardContentWidth, 1);
+        this.viewportCenter = Math.max(0, Math.min(this.width, stage.scrollLeft + stage.clientWidth / 2));
         stringSvg.style.width = priorStringWidth;
         stringSvg.setAttribute("viewBox", "0 0 " + this.width + " 48");
         stringSvg.style.width = this.width + "px";
@@ -623,6 +631,7 @@ function bindCards() {
         const points = [];
         const segments = Math.max(24, Math.ceil(this.width / step));
         const phase = time * .001;
+        this.viewportCenter = Math.max(0, Math.min(this.width, stage.scrollLeft + stage.clientWidth / 2));
         const lineYAt = (px) => {
           const normalized = px / this.width;
           const tether = Math.sin(Math.PI * normalized);
@@ -634,7 +643,7 @@ function bindCards() {
           const birdWeight = this.landingAt.reduce((total, landedAt, index) => {
             if (landedAt === null) return total;
             const elapsed = Math.max(0, time - landedAt);
-            const anchor = this.width / 2 + (index === 0 ? -59 : 71);
+            const anchor = this.viewportCenter + (index === 0 ? -59 : 71);
             const weight = (index === 0 ? 7.5 : 6.5) * (1 - Math.exp(-elapsed / 180));
             const rebound = 3.2 * Math.exp(-elapsed / 720) * Math.sin(elapsed / 90);
             return total + (weight + rebound) * Math.exp(-Math.pow((px - anchor) / 88, 2));
@@ -659,7 +668,7 @@ function bindCards() {
         }
         stringPath.setAttribute("d", d);
         const stageRect = stage.getBoundingClientRect();
-        const centerX = this.width / 2;
+        const centerX = this.viewportCenter;
         const birdPositions = [centerX - 124, centerX + 16];
         const birdHeights = [119, 100];
         stringBirds.forEach(function (bird, index) {
